@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lab1_G2.Dominio\Lab1_G2.Dominio.csproj" />
+    <ProjectReference Include="..\Lab1_G2.AccesoDatos\Lab1_G2.AccesoDatos.csproj" />
+    <ProjectReference Include="..\Lab1_G2.Utilitarios\Lab1_G2.Utilitarios.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="16.1.1" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
