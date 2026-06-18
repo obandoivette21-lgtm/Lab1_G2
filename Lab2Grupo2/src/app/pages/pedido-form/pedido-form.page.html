@@ -1,0 +1,151 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">
+        <ion-icon name="arrow-back" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ isEditMode ? 'Editar Pedido #' + pedidoId : 'Nuevo Pedido' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="guardar()" [disabled]="loading">
+        <ion-icon name="save" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="flex-center" style="height: 100%;" *ngIf="loading && !pedidoForm.value.clienteId">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+  </div>
+
+  <form [formGroup]="pedidoForm" (ngSubmit)="guardar()" *ngIf="!loading || pedidoForm.value.clienteId">
+    <!-- General Info Card -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Información del Pedido</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <ion-col size="12" size-md="6">
+              <ion-item>
+                <ion-select label="Cliente *" label-placement="floating" formControlName="clienteId" placeholder="Seleccione un cliente">
+                  <ion-select-option *ngFor="let cliente of clientes" [value]="cliente.clienteId">
+                    {{ cliente.nombre }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+              <div class="ion-padding-start" *ngIf="pedidoForm.get('clienteId')?.touched && pedidoForm.get('clienteId')?.invalid">
+                <ion-text color="danger" style="font-size: 0.8rem;">El cliente es requerido</ion-text>
+              </div>
+            </ion-col>
+
+            <ion-col size="12" size-md="3">
+              <ion-item>
+                <ion-input label="Fecha *" label-placement="floating" type="datetime-local" formControlName="fechaPedido"></ion-input>
+              </ion-item>
+            </ion-col>
+
+            <ion-col size="12" size-md="3">
+              <ion-item>
+                <ion-select label="Moneda *" label-placement="floating" formControlName="moneda">
+                  <ion-select-option value="CRC">Colones (CRC)</ion-select-option>
+                  <ion-select-option value="USD">Dólares (USD)</ion-select-option>
+                  <ion-select-option value="EUR">Euros (EUR)</ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Details Card -->
+    <ion-card>
+      <ion-card-header style="display: flex; justify-content: space-between; align-items: center;">
+        <ion-card-title>Detalles del Pedido</ion-card-title>
+        <ion-button fill="clear" size="small" (click)="agregarDetalle()">
+          <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+          Agregar Línea
+        </ion-button>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <div *ngIf="detalles.length === 0" class="empty-state">
+          <p>No ha agregado ninguna línea de producto.</p>
+          <ion-button fill="outline" size="small" (click)="agregarDetalle()">
+            Agregar primer producto
+          </ion-button>
+        </div>
+
+        <div formArrayName="detallesPedidos">
+          <div *ngFor="let det of detalles.controls; let i = index" [formGroupName]="i" class="detalle-row">
+            <ion-grid>
+              <ion-row style="align-items: center;">
+                <ion-col size="12" size-md="4">
+                  <ion-item>
+                    <ion-select label="Producto *" label-placement="floating" formControlName="productoId" (ionChange)="onProductoChange(i)" placeholder="Seleccionar producto">
+                      <ion-select-option *ngFor="let prod of productos" [value]="prod.productoId">
+                        {{ prod.nombre }} (Stock: {{ prod.stock }})
+                      </ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                </ion-col>
+
+                <ion-col size="4" size-md="2">
+                  <ion-item>
+                    <ion-input label="Cantidad *" label-placement="floating" type="number" formControlName="cantidad" placeholder="Cantidad"></ion-input>
+                  </ion-item>
+                </ion-col>
+
+                <ion-col size="4" size-md="2">
+                  <ion-item>
+                    <ion-input label="Precio Unit. *" label-placement="floating" type="number" formControlName="precioUnitario" placeholder="Precio"></ion-input>
+                  </ion-item>
+                </ion-col>
+
+                <ion-col size="4" size-md="2">
+                  <ion-item>
+                    <ion-input label="Desc. *" label-placement="floating" type="number" formControlName="descuento" placeholder="Descuento"></ion-input>
+                  </ion-item>
+                </ion-col>
+
+                <ion-col size="10" size-md="1" style="text-align: right;">
+                  <span style="font-weight: 700; color: var(--ion-color-dark);">
+                    {{ ((det.get('cantidad')?.value || 0) * (det.get('precioUnitario')?.value || 0) - (det.get('descuento')?.value || 0)) | number:'1.2-2' }}
+                  </span>
+                </ion-col>
+
+                <ion-col size="2" size-md="1" style="text-align: center;">
+                  <ion-button fill="clear" color="danger" (click)="eliminarDetalle(i)">
+                    <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Total Summary Section -->
+    <div class="ion-padding flex-center" style="justify-content: flex-end; gap: 16px;">
+      <span style="font-size: 1.25rem; font-weight: 700; color: var(--ion-color-dark);">Total General:</span>
+      <div class="total-badge">
+        {{ pedidoForm.get('moneda')?.value }} {{ pedidoForm.get('total')?.value | number:'1.2-2' }}
+      </div>
+    </div>
+
+    <!-- Actions Footer -->
+    <div class="ion-padding" style="display: flex; gap: 16px; margin-top: 16px;">
+      <ion-button fill="outline" color="medium" style="flex: 1;" (click)="cancelar()">
+        Cancelar
+      </ion-button>
+      <ion-button color="primary" style="flex: 1;" (click)="guardar()">
+        <ion-icon name="save" slot="start"></ion-icon>
+        Guardar Pedido
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

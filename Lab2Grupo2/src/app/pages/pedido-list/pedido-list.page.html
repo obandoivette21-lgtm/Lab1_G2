@@ -1,0 +1,67 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Gestión de Pedidos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cargarPedidos()">
+        <ion-icon name="refresh" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="cargarPedidos($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="ion-padding" *ngIf="loading && pedidos.length === 0">
+    <div class="flex-center" style="height: 200px;">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && pedidos.length === 0">
+    <ion-icon name="alert-circle-outline" color="medium"></ion-icon>
+    <h3>No hay pedidos registrados</h3>
+    <p>Presiona el botón + para registrar tu primer pedido.</p>
+  </div>
+
+  <ion-list *ngIf="pedidos.length > 0" class="ion-padding-vertical">
+    <ion-item-sliding *ngFor="let pedido of pedidos">
+      <ion-item button (click)="editarPedido(pedido.pedidoId)">
+        <ion-icon name="document-text-outline" slot="start" color="primary" style="font-size: 28px; margin-right: 12px;"></ion-icon>
+        <ion-label>
+          <h2 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 4px;">
+            Pedido #{{ pedido.pedidoId }}
+          </h2>
+          <p style="font-weight: 500; color: var(--ion-color-dark);">
+            {{ getNombreCliente(pedido.clienteId) }}
+          </p>
+          <p style="font-size: 0.85rem; color: var(--ion-color-medium); margin-top: 2px;">
+            Fecha: {{ pedido.fechaPedido | date:'dd/MM/yyyy HH:mm' }}
+          </p>
+        </ion-label>
+        <ion-note slot="end" class="flex-center">
+          <ion-badge color="secondary" style="font-size: 0.95rem; font-weight: 700; padding: 6px 12px; border-radius: 8px;">
+            {{ pedido.moneda }} {{ pedido.total | number:'1.2-2' }}
+          </ion-badge>
+        </ion-note>
+      </ion-item>
+
+      <ion-item-options side="end">
+        <ion-item-option color="primary" (click)="editarPedido(pedido.pedidoId)">
+          <ion-icon name="create" slot="icon-only"></ion-icon>
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="eliminarPedido(pedido.pedidoId)">
+          <ion-icon name="trash" slot="icon-only"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="nuevoPedido()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
