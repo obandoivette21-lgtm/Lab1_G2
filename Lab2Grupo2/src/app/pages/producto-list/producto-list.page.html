@@ -1,0 +1,73 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Gestión de Productos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cargarProductos()">
+        <ion-icon name="refresh" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="cargarProductos($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="ion-padding" *ngIf="loading && productos.length === 0">
+    <div class="flex-center" style="height: 200px;">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && productos.length === 0">
+    <ion-icon name="alert-circle-outline" color="medium"></ion-icon>
+    <h3>No hay productos registrados</h3>
+    <p>Presiona el botón + para registrar tu primer producto.</p>
+  </div>
+
+  <ion-list *ngIf="productos.length > 0" class="ion-padding-vertical">
+    <ion-item-sliding *ngFor="let producto of productos">
+      <ion-item button (click)="editarProducto(producto.productoId)">
+        <ion-icon name="cube-outline" slot="start" color="primary" style="font-size: 28px; margin-right: 12px;"></ion-icon>
+        <ion-label>
+          <h2 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 4px;">
+            {{ producto.nombre }}
+          </h2>
+          <p style="font-weight: 500; color: var(--ion-color-dark);">
+            Código: {{ producto.productoId }} | Categoria: {{ getCategoriaDesc(producto.categoriaId) }}
+          </p>
+          <p style="font-size: 0.85rem; color: var(--ion-color-medium); margin-top: 2px;">
+            Stock: {{ producto.stock }} unidades
+          </p>
+        </ion-label>
+        <ion-note slot="end" class="flex-center" style="flex-direction: column; align-items: flex-end;">
+          <ion-badge color="secondary" style="font-size: 0.9rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; margin-bottom: 4px;">
+            CRC {{ producto.precio | number:'1.2-2' }}
+          </ion-badge>
+          <ion-badge [color]="producto.activo ? 'success' : 'medium'" style="font-size: 0.75rem; font-weight: 600; padding: 2px 6px; border-radius: 4px;">
+            {{ producto.activo ? 'Activo' : 'Inactivo' }}
+          </ion-badge>
+        </ion-note>
+      </ion-item>
+
+      <ion-item-options side="end">
+        <ion-item-option color="primary" (click)="editarProducto(producto.productoId)">
+          <ion-icon name="create" slot="icon-only"></ion-icon>
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="eliminarProducto(producto.productoId)">
+          <ion-icon name="trash" slot="icon-only"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="nuevoProducto()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

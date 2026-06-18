@@ -1,0 +1,99 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/clientes"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEditMode ? 'Editar Cliente' : 'Nuevo Cliente' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="guardar()" [disabled]="loading">
+        <ion-icon name="save" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="flex-center" style="height: 100%;" *ngIf="loading && !clienteForm.value.nombre">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+  </div>
+
+  <form [formGroup]="clienteForm" *ngIf="!loading || clienteForm.value.nombre" (ngSubmit)="guardar()">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title class="gradient-text">Información del Cliente</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <!-- Nombre -->
+        <ion-item>
+          <ion-input
+            label="Nombre Completo"
+            labelPlacement="floating"
+            formControlName="nombre"
+            placeholder="Ingrese el nombre del cliente"
+            type="text"
+            required
+          ></ion-input>
+        </ion-item>
+        <div class="ion-padding-start error-text" *ngIf="clienteForm.get('nombre')?.touched && clienteForm.get('nombre')?.errors?.['required']">
+          <ion-text color="danger"><small>El nombre es obligatorio.</small></ion-text>
+        </div>
+
+        <!-- Tipo de Cédula -->
+        <ion-item>
+          <ion-select label="Tipo de Cédula" labelPlacement="floating" formControlName="tipoCedula" placeholder="Seleccione un tipo">
+            <ion-select-option *ngFor="let tipo of tiposCedula" [value]="tipo.tipoCedula1">
+              {{ tipo.descripcion }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+        <div class="ion-padding-start error-text" *ngIf="clienteForm.get('tipoCedula')?.touched && clienteForm.get('tipoCedula')?.errors?.['required']">
+          <ion-text color="danger"><small>El tipo de cédula es obligatorio.</small></ion-text>
+        </div>
+
+        <!-- Email -->
+        <ion-item>
+          <ion-input
+            label="Correo Electrónico"
+            labelPlacement="floating"
+            formControlName="email"
+            placeholder="ejemplo@correo.com"
+            type="email"
+          ></ion-input>
+        </ion-item>
+        <div class="ion-padding-start error-text" *ngIf="clienteForm.get('email')?.touched && clienteForm.get('email')?.errors?.['email']">
+          <ion-text color="danger"><small>Ingrese un formato de correo válido.</small></ion-text>
+        </div>
+
+        <!-- Telefono -->
+        <ion-item>
+          <ion-input
+            label="Teléfono"
+            labelPlacement="floating"
+            formControlName="telefono"
+            placeholder="Ingrese el número de teléfono"
+            type="tel"
+          ></ion-input>
+        </ion-item>
+
+        <!-- Activo -->
+        <ion-item lines="none" style="margin-top: 15px;">
+          <ion-checkbox formControlName="activo" labelPlacement="start">
+            <ion-label style="font-weight: 600;">Cliente Activo</ion-label>
+          </ion-checkbox>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="ion-padding">
+      <ion-button expand="block" type="submit" color="primary" [disabled]="loading" style="margin-bottom: 12px;">
+        <ion-icon name="save" slot="start"></ion-icon>
+        Guardar Cliente
+      </ion-button>
+      <ion-button expand="block" fill="outline" color="medium" (click)="cancelar()" [disabled]="loading">
+        <ion-icon name="arrow-back" slot="start"></ion-icon>
+        Cancelar
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

@@ -28,7 +28,8 @@ import {
   IonCardTitle,
   IonCardContent,
   IonButtons,
-  IonSpinner
+  IonSpinner,
+  IonMenuButton
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { add, create, trash, refresh, cartOutline, documentTextOutline, alertCircleOutline } from 'ionicons/icons';
@@ -71,7 +72,8 @@ import { Cliente } from '../../models/Cliente';
     IonCardTitle,
     IonCardContent,
     IonButtons,
-    IonSpinner
+    IonSpinner,
+    IonMenuButton
   ]
 })
 export class PedidoListPage implements OnInit {

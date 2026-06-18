@@ -1,0 +1,18 @@
+ion-item-sliding {
+  margin: 8px 16px;
+  background: var(--ion-item-background, var(--ion-background-color, #fff));
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  
+  ion-item {
+    --border-style: none;
+    --background: transparent;
+    padding: 4px 0;
+  }
+}
+
+ion-item-option {
+  --border-radius: 0;
+  width: 70px;
+}

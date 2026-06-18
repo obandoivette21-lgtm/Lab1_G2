@@ -1,11 +1,45 @@
 import { Component } from '@angular/core';
-import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
+import { RouterLink } from '@angular/router';
+import { 
+  IonApp, 
+  IonRouterOutlet, 
+  IonSplitPane, 
+  IonMenu, 
+  IonHeader, 
+  IonToolbar, 
+  IonTitle, 
+  IonContent, 
+  IonList, 
+  IonMenuToggle, 
+  IonItem, 
+  IonIcon, 
+  IonLabel 
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { cart, people, cube } from 'ionicons/icons';
 
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
-  imports: [IonApp, IonRouterOutlet],
+  imports: [
+    IonApp, 
+    IonRouterOutlet, 
+    IonSplitPane, 
+    IonMenu, 
+    IonHeader, 
+    IonToolbar, 
+    IonTitle, 
+    IonContent, 
+    IonList, 
+    IonMenuToggle, 
+    IonItem, 
+    IonIcon, 
+    IonLabel,
+    RouterLink
+  ],
 })
 export class AppComponent {
-  constructor() {}
+  constructor() {
+    addIcons({ cart, people, cube });
+  }
 }

@@ -1,0 +1,132 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/productos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEditMode ? 'Editar Producto' : 'Nuevo Producto' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="guardar()" [disabled]="loading">
+        <ion-icon name="save" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="flex-center" style="height: 100%;" *ngIf="loading && !productoForm.value.nombre">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+  </div>
+
+  <form [formGroup]="productoForm" *ngIf="!loading || productoForm.value.nombre" (ngSubmit)="guardar()">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title class="gradient-text">Detalles del Producto</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <!-- Código / ProductoId -->
+        <ion-item>
+          <ion-input
+            label="Código de Producto (SKU)"
+            labelPlacement="floating"
+            formControlName="productoId"
+            placeholder="Ingrese el código único"
+            type="text"
+            required
+            [readonly]="isEditMode"
+          ></ion-input>
+        </ion-item>
+        <div class="ion-padding-start error-text" *ngIf="productoForm.get('productoId')?.touched && productoForm.get('productoId')?.errors?.['required']">
+          <ion-text color="danger"><small>El código de producto es obligatorio.</small></ion-text>
+        </div>
+
+        <!-- Nombre -->
+        <ion-item>
+          <ion-input
+            label="Nombre"
+            labelPlacement="floating"
+            formControlName="nombre"
+            placeholder="Ingrese el nombre del producto"
+            type="text"
+            required
+          ></ion-input>
+        </ion-item>
+        <div class="ion-padding-start error-text" *ngIf="productoForm.get('nombre')?.touched && productoForm.get('nombre')?.errors?.['required']">
+          <ion-text color="danger"><small>El nombre es obligatorio.</small></ion-text>
+        </div>
+
+        <!-- Categoría -->
+        <ion-item>
+          <ion-select label="Categoría" labelPlacement="floating" formControlName="categoriaId" placeholder="Seleccione una categoría">
+            <ion-select-option *ngFor="let cat of categorias" [value]="cat.categoriaId">
+              {{ cat.nombreCategoria }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+        <div class="ion-padding-start error-text" *ngIf="productoForm.get('categoriaId')?.touched && productoForm.get('categoriaId')?.errors?.['required']">
+          <ion-text color="danger"><small>La categoría es obligatoria.</small></ion-text>
+        </div>
+
+        <!-- Precio -->
+        <ion-item>
+          <ion-input
+            label="Precio (CRC)"
+            labelPlacement="floating"
+            formControlName="precio"
+            placeholder="0.00"
+            type="number"
+            min="0"
+            required
+          ></ion-input>
+        </ion-item>
+        <div class="ion-padding-start error-text" *ngIf="productoForm.get('precio')?.touched && productoForm.get('precio')?.errors">
+          <ion-text color="danger" *ngIf="productoForm.get('precio')?.errors?.['required']">
+            <small>El precio es obligatorio.</small>
+          </ion-text>
+          <ion-text color="danger" *ngIf="productoForm.get('precio')?.errors?.['min']">
+            <small>El precio debe ser mayor o igual a 0.</small>
+          </ion-text>
+        </div>
+
+        <!-- Stock -->
+        <ion-item>
+          <ion-input
+            label="Stock Disponible"
+            labelPlacement="floating"
+            formControlName="stock"
+            placeholder="0"
+            type="number"
+            min="0"
+            required
+          ></ion-input>
+        </ion-item>
+        <div class="ion-padding-start error-text" *ngIf="productoForm.get('stock')?.touched && productoForm.get('stock')?.errors">
+          <ion-text color="danger" *ngIf="productoForm.get('stock')?.errors?.['required']">
+            <small>El stock es obligatorio.</small>
+          </ion-text>
+          <ion-text color="danger" *ngIf="productoForm.get('stock')?.errors?.['min']">
+            <small>El stock debe ser mayor o igual a 0.</small>
+          </ion-text>
+        </div>
+
+        <!-- Activo -->
+        <ion-item lines="none" style="margin-top: 15px;">
+          <ion-checkbox formControlName="activo" labelPlacement="start">
+            <ion-label style="font-weight: 600;">Producto Activo</ion-label>
+          </ion-checkbox>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="ion-padding">
+      <ion-button expand="block" type="submit" color="primary" [disabled]="loading" style="margin-bottom: 12px;">
+        <ion-icon name="save" slot="start"></ion-icon>
+        Guardar Producto
+      </ion-button>
+      <ion-button expand="block" fill="outline" color="medium" (click)="cancelar()" [disabled]="loading">
+        <ion-icon name="arrow-back" slot="start"></ion-icon>
+        Cancelar
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

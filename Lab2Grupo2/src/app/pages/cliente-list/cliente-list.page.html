@@ -1,0 +1,70 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Gestión de Clientes</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cargarClientes()">
+        <ion-icon name="refresh" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="cargarClientes($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="ion-padding" *ngIf="loading && clientes.length === 0">
+    <div class="flex-center" style="height: 200px;">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && clientes.length === 0">
+    <ion-icon name="alert-circle-outline" color="medium"></ion-icon>
+    <h3>No hay clientes registrados</h3>
+    <p>Presiona el botón + para registrar tu primer cliente.</p>
+  </div>
+
+  <ion-list *ngIf="clientes.length > 0" class="ion-padding-vertical">
+    <ion-item-sliding *ngFor="let cliente of clientes">
+      <ion-item button (click)="editarCliente(cliente.clienteId)">
+        <ion-icon name="person-outline" slot="start" color="primary" style="font-size: 28px; margin-right: 12px;"></ion-icon>
+        <ion-label>
+          <h2 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 4px;">
+            {{ cliente.nombre }}
+          </h2>
+          <p style="font-weight: 500; color: var(--ion-color-dark);" *ngIf="cliente.email">
+            {{ cliente.email }}
+          </p>
+          <p style="font-size: 0.85rem; color: var(--ion-color-medium); margin-top: 2px;">
+            Tel: {{ cliente.telefono || 'No indicado' }} | Tipo Cédula: {{ getTipoCedulaDesc(cliente.tipoCedula) }}
+          </p>
+        </ion-label>
+        <ion-note slot="end" class="flex-center">
+          <ion-badge [color]="cliente.activo ? 'success' : 'medium'" style="font-size: 0.8rem; font-weight: 600; padding: 4px 8px; border-radius: 6px;">
+            {{ cliente.activo ? 'Activo' : 'Inactivo' }}
+          </ion-badge>
+        </ion-note>
+      </ion-item>
+
+      <ion-item-options side="end">
+        <ion-item-option color="primary" (click)="editarCliente(cliente.clienteId)">
+          <ion-icon name="create" slot="icon-only"></ion-icon>
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="eliminarCliente(cliente.clienteId)">
+          <ion-icon name="trash" slot="icon-only"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="nuevoCliente()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
