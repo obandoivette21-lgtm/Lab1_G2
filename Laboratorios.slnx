@@ -3,4 +3,5 @@
   <Project Path="Lab1_G2.Dominio/Lab1_G2.Dominio.csproj" />
   <Project Path="Lab1_G2.LogicaNegocio/Lab1_G2.LogicaNegocio.csproj" />
   <Project Path="Lab1_G2.Utilitarios/Lab1_G2.Utilitarios.csproj" />
+  <Project Path="Lab1_G2.API/Lab1_G2.API.csproj" />
 </Solution>
